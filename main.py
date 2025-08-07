@@ -15,7 +15,7 @@ def main():
 
     args = parser.parse_args()
 
-    verbose = args.verbose  # This will be True if --verbose is provided, False otherwise
+    verbose = args.verbose 
     user_prompt = args.prompt
     
     messages = [
