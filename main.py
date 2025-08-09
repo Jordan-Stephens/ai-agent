@@ -5,7 +5,11 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 
+from call_function import call_function
 from functions.get_files_info import schema_get_files_info
+from functions.get_file_content import schema_get_file_content
+from functions.run_python import schema_run_python_file
+from functions.write_file import schema_write_file
 
 
 def main():
@@ -27,6 +31,9 @@ def main():
     available_functions = types.Tool(
     function_declarations=[
         schema_get_files_info,
+        schema_get_file_content,
+        schema_run_python_file,
+        schema_write_file,
     ]
 )
     
@@ -51,17 +58,24 @@ def main():
             tools=[available_functions]
         ),
     )
+
     if verbose == True:
         print(f"User prompt: {user_prompt}")
         print(f"Prompt tokens:", response.usage_metadata.prompt_token_count)
         print(f"Response tokens:", response.usage_metadata.candidates_token_count)
 
     if  response.function_calls:
-        print(f"Calling function: {response.function_calls[0].name}({response.function_calls[0].args})")
+        function_result = call_function(response.function_calls[0], verbose)
+        
+        if not function_result.parts[0].function_response.response:
+            raise Exception("No response? idk")
+
+        if verbose == True:
+            print(f"-> {function_result.parts[0].function_response.response}")
     else:
 
         print("Response:")
-        print(response.text)
+        print(response.text)       
 
 
 
